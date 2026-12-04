@@ -7,7 +7,7 @@ tags:
 
 ## Overview 
 
-The Host Monitor Mini comes with a global LTE modem from Quectel with a GPS receiver (EG21 or EG25).
+The Host Monitor Mini comes with a global LTE modem from Quectel with a GPS receiver (EG21).
 
 ## Starting/Enabling modem
 
@@ -24,21 +24,24 @@ To find out if the modem is on, read the `MODEM_STATUS_ON` GPIO.
 
 
 ```bash
-gpioget $(gpiofind MODEM_STATUS_ON)
-0 # means it is ON
+gpioget --numeric MODEM_STATUS_ON
+1 # means it is OFF
 ```
 
 Set `MODEM_ENABLE_ON` to 1:
 ```bash
-gpioset $(gpiofind MODEM_ENABLE_ON)=1
+gpioset -p 20ms -t0 MODEM_ENABLE_ON=1
 ```
 
-* The modem takes about 10 seconds to start and register itself with the kernel. It then takes up to one minute before it is registered in the linux usb list.
-* Check USB TTY device to see if it has shown up.
+The modem takes about 10 seconds to start and register itself with the kernel.
+
+You can run this command to see if it has shown up:
 
 ```bash
 find /dev -name "ttyUSB*"
 ```
+
+If so, you should see the following USB TTY devices:
 
 ```bash
 /dev/ttyUSB3
@@ -47,11 +50,16 @@ find /dev -name "ttyUSB*"
 /dev/ttyUSB0
 ```
 
-* The modem also shows up with the `lsusb` command.
+The modem also shows up with the `lsusb` command:
 
 ```bash
 lsusb | grep Quectel
 Bus 001 Device 006: ID 2c7c:0125 Quectel Wireless Solutions Co., Ltd. EC25 LTE modem
+```
+
+To turn off the modem, set `MODEM_ENABLE_ON` to 0:
+```bash
+gpioset -p 20ms -t0 MODEM_ENABLE_ON=0
 ```
 
 ## Production settings (default)
