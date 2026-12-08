@@ -1621,7 +1621,7 @@
   <h1>HMM Modem</h1>
 
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">⚓︎</a></h2>
-<p>The Host Monitor Mini comes with a global LTE modem from Quectel with a GPS receiver (EG21 or EG25).</p>
+<p>The Host Monitor Mini comes with a global LTE modem from Quectel with a GPS receiver (EG21).</p>
 <h2 id="startingenabling-modem">Starting/Enabling modem<a class="headerlink" href="#startingenabling-modem" title="Permanent link">⚓︎</a></h2>
 <p>The modem is turned off by default. To enable it, set the GPIO named:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="w">    </span>MODEM_ENABLE_ON
@@ -1630,29 +1630,29 @@
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span>MODEM_RECOVERY_ENABLE
 </code></pre></div>
 <p>To find out if the modem is on, read the <code>MODEM_STATUS_ON</code> GPIO.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>gpioget<span class="w"> </span><span class="k">$(</span>gpiofind<span class="w"> </span>MODEM_STATUS_ON<span class="k">)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="m">0</span><span class="w"> </span><span class="c1"># means it is ON</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>gpioget<span class="w"> </span>--numeric<span class="w"> </span>MODEM_STATUS_ON
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="m">1</span><span class="w"> </span><span class="c1"># means it is OFF</span>
 </code></pre></div>
 <p>Set <code>MODEM_ENABLE_ON</code> to 1:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>gpioset<span class="w"> </span><span class="k">$(</span>gpiofind<span class="w"> </span>MODEM_ENABLE_ON<span class="k">)</span><span class="o">=</span><span class="m">1</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>gpioset<span class="w"> </span>-p<span class="w"> </span>20ms<span class="w"> </span>-t0<span class="w"> </span><span class="nv">MODEM_ENABLE_ON</span><span class="o">=</span><span class="m">1</span>
 </code></pre></div></p>
-<ul>
-<li>The modem takes about 10 seconds to start and register itself with the kernel. It then takes up to one minute before it is registered in the linux usb list.</li>
-<li>Check USB TTY device to see if it has shown up.</li>
-</ul>
+<p>The modem takes about 10 seconds to start and register itself with the kernel.</p>
+<p>You can run this command to see if it has shown up:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>find<span class="w"> </span>/dev<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;ttyUSB*&quot;</span>
 </code></pre></div>
+<p>If so, you should see the following USB TTY devices:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>/dev/ttyUSB3
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>/dev/ttyUSB2
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>/dev/ttyUSB1
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>/dev/ttyUSB0
 </code></pre></div>
-<ul>
-<li>The modem also shows up with the <code>lsusb</code> command.</li>
-</ul>
+<p>The modem also shows up with the <code>lsusb</code> command:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>lsusb<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>Quectel
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Bus<span class="w"> </span><span class="m">001</span><span class="w"> </span>Device<span class="w"> </span><span class="m">006</span>:<span class="w"> </span>ID<span class="w"> </span>2c7c:0125<span class="w"> </span>Quectel<span class="w"> </span>Wireless<span class="w"> </span>Solutions<span class="w"> </span>Co.,<span class="w"> </span>Ltd.<span class="w"> </span>EC25<span class="w"> </span>LTE<span class="w"> </span>modem
 </code></pre></div>
+<p>To turn off the modem, set <code>MODEM_ENABLE_ON</code> to 0:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>gpioset<span class="w"> </span>-p<span class="w"> </span>20ms<span class="w"> </span>-t0<span class="w"> </span><span class="nv">MODEM_ENABLE_ON</span><span class="o">=</span><span class="m">0</span>
+</code></pre></div></p>
 <h2 id="production-settings-default">Production settings (default)<a class="headerlink" href="#production-settings-default" title="Permanent link">⚓︎</a></h2>
 <ul>
 <li>Sim card detect </li>
